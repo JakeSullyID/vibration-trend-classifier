@@ -18,26 +18,42 @@ def C(t,v):
  B=[M(V[max(0,i-1):i+2])for i in range(n)]
  L=[math.log(max(y,1e-9))for y in B]
  if n<17:return w,None
- r,s=S(L);G=M(B[:max(6,n//4)])
+ r,s=S(L);G=M(B[:max(6,n//4)]);E=M(B[-max(1,n//4):])
  if r<.25 or M(B[s:])<M(B[:s])*1.12:
-  K=max(B);E=M(B[-max(1,n//4):])
-  if K>G*1.35 and E<G*1.3 and E<K*.85:
-   z=0
-   for j in range(6,len(B)-1):
-    if B[j]>G*1.2 and B[j+1]>G*1.2:
-     z=1
+  j=6
+  while j<n-1:
+   if V[j]>G*1.2 and V[j+1]>G*1.2:
+    k=j
+    while k+1<n and V[k+1]>G*1.2:k+=1
+    P=max(V[j:k+1])
+    if P>G*1.5 and E<G*1.3 and E<P*.85 and T[k]-T[j]>=1:
      N=n-j
-     if N<7 or T[j-1]-T[0]<10 or T[-1]-T[j]<14:continue
-     return x,(T[j-1]+T[j])/2
-   if z:return u,None
+     if N>5 and j>=6 and T[j-1]-T[0]>=10 and N>=7 and T[-1]-T[j]>=14:
+      return x,(T[j-1]+T[j])/2
+    j=k+1
+   else:j+=1
+  e=n
+  while e>0 and V[e-1]>G*1.5:e-=1
+  if 2<=n-e<=5 and e>0 and T[-1]-(T[e-1]+T[e])/2<7:return u,None
   return w,None
- h=G*1.18;i=s
- while i>0 and B[i]>h:i-=1
- o=T[-1]if i>=n-1 else(T[i]+T[i+1])/2;z=i+1
+ q=max(6,n//4);X=T[:q];Y=L[:q];mx=sum(X)/q;my=sum(Y)/q
+ dn=sum((a-mx)**2 for a in X);sl=0
+ if dn>1e-12:
+  sl=sum((a-mx)*(b-my)for a,b in zip(X,Y))/dn
+  sl=max(-.002,min(.006,sl))
+ ia=my-sl*mx;z=None
+ for k in range(6,n-5):
+  if all(B[k+r]>math.exp(ia+sl*T[k+r])*1.08 for r in range(5)):
+   z=k;break
+ if z is None:
+  h=G*1.18;i=s
+  while i>0 and B[i]>h:i-=1
+  z=i+1
+ o=T[-1]if z>=n-1 else(T[z-1]+T[z])/2
  if n-z<7 or z<6 or T[z-1]-T[0]<10 or T[-1]-T[z]<14:return u,None
- D=M(B[:z]);Y=B[z:];k=max(1,len(Y)//3);F=M(Y[k:2*k]);H=M(Y[-k:]);E=M(Y[-max(1,len(Y)//4):]);K=max(Y)
+ D=M(B[:z]);Y=B[z:];k=max(1,len(Y)//4);Q1=M(Y[:k]);Q3=M(Y[2*k:3*k]);Q4=M(Y[-k:]);E=M(Y[-max(1,len(Y)//4):]);K=max(Y)
  if K>D*1.35 and E<K*.85 and E-D<.5*(K-D):return x,o
- return("sustained_rise"if H>F*1.08 else"step_stable"),o
+ return("sustained_rise"if Q4>Q1*1.12 and Q4>Q3*.95 else"step_stable"),o
 if __name__=="__main__":
  I=os.getenv("MAKEFUN_INPUT_DIR","/input");O=os.getenv("MAKEFUN_OUTPUT_DIR","/output")
  os.makedirs(O,exist_ok=True)
